@@ -86,9 +86,16 @@ Window {
     // ── screenshots ──
     property string shotNote: ""
     property string lastShot: ""
+    // TradingView's window names the file by the symbol its page is showing:
+    // one typed in TradingView's own search box never reaches `entry`
+    // (2026-10-27: FRGT, NEXR and SXTP saved as CLRO).
     function shoot() {
+        if (tv && tvLoader.item) tvLoader.item.currentSymbol(s => saveShot(s || entry.symbol))
+        else saveShot(entry.symbol)
+    }
+    function saveShot(symbol) {
         const target = quote ? quoteLoader : tv ? tvLoader : chartLoader
-        const path = ws.shotPath(entry.symbol, quote ? "quote" : (tv ? "tv-" : "chart-") + rangeKey)
+        const path = ws.shotPath(symbol, quote ? "quote" : (tv ? "tv-" : "chart-") + rangeKey)
         ws.run("mkdir -p " + ws.shq(ws.shotDir), ok => {
             if (!ok) { shotNote = i18n("Could not make %1", ws.shotDir); shotClear.restart(); return }
             target.grabToImage(r => {

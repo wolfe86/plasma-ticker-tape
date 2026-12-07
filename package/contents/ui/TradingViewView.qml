@@ -85,6 +85,13 @@ Item {
         if (Plasmoid.configuration.tvUser !== u) Plasmoid.configuration.tvUser = u
     }
     function reloadChart() { load() }
+    // done(symbol): the Yahoo symbol the chart is showing, read from the
+    // page, or "" when it cannot be read (the embeddable chart, a page not
+    // ready). A symbol typed in TradingView's search box is not `symbol`.
+    function currentSymbol(done) {
+        if (mode === "widget" || !pageReady || !view) { done(""); return }
+        view.runJavaScript(TV.symbolScript, r => done(TV.yahooSymbol(r)))
+    }
     onSymbolChanged: show()
     onModeChanged: show()
     // A new bar size changes only the bar size (see resolutionScript).

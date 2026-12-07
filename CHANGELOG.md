@@ -2,6 +2,11 @@
 
 Newest first. Versions follow `package/metadata.json`.
 
+## Unreleased
+
+### Fixed
+- **A TradingView window's camera named the screenshot after the wrong ticker** when the symbol had been changed in TradingView's own search box: the widget is not told about that change, so the file took the last ticker it had sent (FRGT, NEXR and SXTP charts saved as CLRO). The camera now asks the chart page which symbol it is showing and names the file by that, falling back to the window's ticker when the page cannot say (the embeddable chart, a page still loading).
+
 ## 1.4.1 (beta)
 
 ### Fixed

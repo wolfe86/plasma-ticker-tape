@@ -34,6 +34,29 @@ function symbol(yahoo) {
     return s.replace(/^\^/, "")
 }
 
+// The other way: a TradingView name ("NASDAQ:FRGT") as Yahoo's symbol, for
+// a screenshot's file name when the symbol was changed in TradingView's own
+// search box, which the widget is not told about. "" when there is none.
+function yahooSymbol(tv) {
+    const s = String(tv || "").toUpperCase().trim()
+    if (!s) return ""
+    for (const y in known) if (known[y] === s) return y
+    const m = s.match(/^COINBASE:([A-Z0-9]{1,15}?)(USDT|USDC|USD|EUR|GBP|BTC|ETH)$/)
+    if (m) return m[1] + "-" + m[2]
+    let fx = s.match(/^FX_IDC:USD([A-Z]{3})$/)
+    if (fx) return fx[1] + "=X"
+    fx = s.match(/^FX:([A-Z]{6})$/)
+    if (fx) return fx[1] + "=X"
+    const bare = s.replace(/^[A-Z0-9_]+:/, "")
+    // Class shares: TradingView's BRK.B is Yahoo's BRK-B.
+    return /^[A-Z]{1,5}\.[A-Z]$/.test(bare) ? bare.replace(".", "-") : bare
+}
+
+// JavaScript that reads the symbol the open chart page is showing, through
+// the same TradingViewApi as switchScript. Returns "" when the page has no
+// such API (the embeddable chart, or a page still loading).
+var symbolScript = "(function(){try{return String(window.TradingViewApi.activeChart().symbol()||'')}catch(e){return ''}})()"
+
 // A bar size key from the chart's buttons ("1m", "5m", "1h", "1D"...) as
 // TradingView's interval: minutes as a number, or D / W.
 function interval(key) {
